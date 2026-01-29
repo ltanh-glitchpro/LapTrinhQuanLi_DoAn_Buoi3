@@ -101,7 +101,7 @@
             // 
             // uitxtDangNhap
             // 
-            uitxtDangNhap.Font = new Font("Microsoft Sans Serif", 7.8F, FontStyle.Regular, GraphicsUnit.Point, 163);
+            uitxtDangNhap.Font = new Font("Microsoft Sans Serif", 7.8F);
             uitxtDangNhap.Location = new Point(603, 217);
             uitxtDangNhap.Margin = new Padding(4, 5, 4, 5);
             uitxtDangNhap.MinimumSize = new Size(1, 16);
@@ -115,21 +115,26 @@
             uitxtDangNhap.TabIndex = 2;
             uitxtDangNhap.TextAlignment = ContentAlignment.MiddleLeft;
             uitxtDangNhap.Watermark = "TÊN ĐĂNG NHẬP";
+            uitxtDangNhap.TextChanged += uitxtDangNhap_TextChanged;
+            uitxtDangNhap.KeyUp += uitxtDangNhap_KeyUp;
+            uitxtDangNhap.KeyPress += uitxtDangNhap_KeyPress;
             // 
             // uitxtPass
             // 
-            uitxtPass.ButtonFillColor = Color.FromArgb(128, 255, 255);
+            uitxtPass.ButtonFillColor = Color.White;
             uitxtPass.ButtonForeColor = Color.Black;
-            uitxtPass.ButtonRectColor = Color.IndianRed;
+            uitxtPass.ButtonRectColor = Color.White;
             uitxtPass.ButtonStyleInherited = false;
-            uitxtPass.ButtonSymbolRotate = 61453;
-            uitxtPass.Font = new Font("Microsoft Sans Serif", 7.8F, FontStyle.Regular, GraphicsUnit.Point, 163);
+            uitxtPass.ButtonSymbol = 61550;
+            uitxtPass.ButtonSymbolOffset = new Point(0, 0);
+            uitxtPass.ButtonSymbolSize = 22;
+            uitxtPass.Font = new Font("Microsoft Sans Serif", 7.8F);
             uitxtPass.Location = new Point(603, 274);
             uitxtPass.Margin = new Padding(4, 5, 4, 5);
             uitxtPass.MinimumSize = new Size(1, 16);
             uitxtPass.Name = "uitxtPass";
             uitxtPass.Padding = new Padding(5);
-            uitxtPass.PasswordChar = '*';
+            uitxtPass.PasswordChar = '●';
             uitxtPass.RectColor = Color.White;
             uitxtPass.ShowButton = true;
             uitxtPass.ShowText = false;
@@ -139,6 +144,8 @@
             uitxtPass.TabIndex = 3;
             uitxtPass.TextAlignment = ContentAlignment.MiddleLeft;
             uitxtPass.Watermark = "MẬT KHẨU";
+            uitxtPass.ButtonClick += uitxtPass_ButtonClick;
+            uitxtPass.KeyUp += uitxtPass_KeyUp;
             // 
             // uibtnDangNhap
             // 
@@ -169,6 +176,7 @@
             uiLinklblDangKy.Text = "ĐĂNG KÝ";
             uiLinklblDangKy.TextAlign = ContentAlignment.MiddleCenter;
             uiLinklblDangKy.VisitedLinkColor = Color.Red;
+            uiLinklblDangKy.Click += uiLinklblDangKy_Click;
             // 
             // uiLinklblQMT
             // 

@@ -1,17 +1,28 @@
 ﻿using System;
-using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace QLBanHang.Data
 {
-    public partial class TaiKhoan
+    [Table("TaiKhoan")]
+    public class TaiKhoan
     {
-        public int MaTaiKhoan { get; set; }
-        public int? MaNhanVien { get; set; }
-        public string TenDangNhap { get; set; }
-        public string MatKhau { get; set; }
-        public int PhanQuyen { get; set; }
-        public bool? TrangThai { get; set; }
+        [Key]
+        public int MaTaiKhoan { get; set; } // Khớp với IDENTITY PRIMARY KEY trong SQL
 
-        public virtual NhanVien MaNhanVienNavigation { get; set; }
+        public int? MaNhanVien { get; set; } //
+
+        [Required]
+        public string TenDangNhap { get; set; } //
+
+        [Required]
+        public string MatKhau { get; set; } //
+
+        public int PhanQuyen { get; set; } //
+
+        public bool TrangThai { get; set; } //
+
+        [ForeignKey("MaNhanVien")]
+        public virtual NhanVien MaNhanVienNavigation { get; set; } //
     }
 }
