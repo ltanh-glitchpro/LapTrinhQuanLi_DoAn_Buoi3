@@ -1,5 +1,10 @@
 ﻿using QLBanHang.Data;
 using Sunny.UI;
+using System;
+using System.Drawing;
+using System.Reflection;
+using System.Threading.Tasks;
+using System.Windows.Forms;
 
 namespace QLBanHang.Forms
 {
@@ -19,6 +24,7 @@ namespace QLBanHang.Forms
             if (string.IsNullOrEmpty(tenDangNhap))
             {
                 this.ShowWarningTip("Bạn quên nhập Tên đăng nhập rồi!");
+                _ = ShakeControl(uitxtDangNhap); // shake username textbox
                 uitxtDangNhap.Focus(); // Đưa chuột về ô này
                 return;
             }
@@ -26,6 +32,7 @@ namespace QLBanHang.Forms
             if (string.IsNullOrEmpty(matKhau))
             {
                 this.ShowWarningTip("Mật khẩu không được để trống!");
+                _ = ShakeControl(uitxtPass); // shake password textbox
                 uitxtPass.Focus();
                 return;
             }
@@ -47,10 +54,15 @@ namespace QLBanHang.Forms
                     // 3. XỬ LÝ KẾT QUẢ
                     if (taiKhoan == null)
                     {
-                        // Hiệu ứng Rung form (nếu muốn) hoặc báo lỗi đẹp
+                        // Hiệu ứng Rung textbox và báo lỗi đẹp
                         this.ShowErrorTip("Sai Tên đăng nhập hoặc Mật khẩu!");
                         uitxtPass.Clear(); // Xóa mật khẩu sai đi
                         uitxtPass.Focus();
+
+                        // Shake username + password so user sees feedback
+                        _ = ShakeControl(uitxtDangNhap);
+                        _ = ShakeControl(uitxtPass);
+
                         return;
                     }
 
@@ -114,31 +126,114 @@ namespace QLBanHang.Forms
                 uitxtPass.ButtonSymbol = 61550; // Đổi lại icon "Con mắt" (Eye)
             }
         }
-        private async void ShakeControl(Control obj)
+
+        private async Task ShakeControl(Control obj)
         {
-            // Kiểm tra và ép kiểu sang UITextBox của SunnyUI
-            if (obj is Sunny.UI.UITextBox uiControl)
+            if (obj == null) return;
+            if (obj.IsDisposed || obj.Disposing) return;
+
+            // Determine if control exposes a RectColor property (Sunny.UI controls do)
+            PropertyInfo rectProp = obj.GetType().GetProperty("RectColor", BindingFlags.Public | BindingFlags.Instance);
+            bool hasRect = rectProp != null && rectProp.PropertyType == typeof(Color);
+
+            // Initialize defaults to avoid "use of unassigned local variable"
+            Color originalColor = obj.BackColor;
+            Point originalLocation = obj.Location;
+
+            // Capture original state on UI thread (override defaults if necessary)
+            if (obj.InvokeRequired)
             {
-                // Lưu lại màu viền và vị trí ban đầu từ thiết kế
-                Color originalRectColor = uiControl.RectColor;
-                Point originalLocation = uiControl.Location;
-                Random rnd = new Random();
-
-                // 1. Đổi màu viền sang Đỏ ngay lập tức
-                uiControl.RectColor = Color.Red;
-
-                // 2. Thực hiện rung qua lại
-                for (int i = 0; i < 10; i++)
+                obj.Invoke(new Action(() =>
                 {
-                    uiControl.Location = new Point(originalLocation.X + rnd.Next(-5, 5), originalLocation.Y);
-                    await Task.Delay(20);
-                    uiControl.Location = new Point(originalLocation.X, originalLocation.Y);
-                    await Task.Delay(20);
+                    originalLocation = obj.Location;
+                    originalColor = hasRect ? (Color)rectProp.GetValue(obj) : obj.BackColor;
+                }));
+            }
+            else
+            {
+                originalLocation = obj.Location;
+                originalColor = hasRect ? (Color)rectProp.GetValue(obj) : obj.BackColor;
+            }
+
+            var rnd = new Random();
+
+            try
+            {
+                // Set red border or red background
+                if (obj.InvokeRequired)
+                {
+                    obj.Invoke(new Action(() =>
+                    {
+                        if (hasRect) rectProp.SetValue(obj, Color.Red);
+                        else obj.BackColor = Color.LightCoral;
+                        obj.Refresh();
+                    }));
+                }
+                else
+                {
+                    if (hasRect) rectProp.SetValue(obj, Color.Red);
+                    else obj.BackColor = Color.LightCoral;
+                    obj.Refresh();
                 }
 
-                // 3. Trả về vị trí và màu viền gốc (thường là White)
-                uiControl.Location = originalLocation;
-                uiControl.RectColor = originalRectColor;
+                // Shake animation
+                for (int i = 0; i < 10; i++)
+                {
+                    if (obj.IsDisposed || obj.Disposing) break;
+
+                    int offset = rnd.Next(-8, 9);
+
+                    if (obj.InvokeRequired)
+                    {
+                        obj.Invoke(new Action(() =>
+                        {
+                            obj.Location = new Point(originalLocation.X + offset, originalLocation.Y);
+                        }));
+                    }
+                    else
+                    {
+                        obj.Location = new Point(originalLocation.X + offset, originalLocation.Y);
+                    }
+
+                    await Task.Delay(20).ConfigureAwait(true);
+
+                    if (obj.InvokeRequired)
+                    {
+                        obj.Invoke(new Action(() =>
+                        {
+                            obj.Location = originalLocation;
+                        }));
+                    }
+                    else
+                    {
+                        obj.Location = originalLocation;
+                    }
+
+                    await Task.Delay(20).ConfigureAwait(true);
+                }
+            }
+            finally
+            {
+                if (!obj.IsDisposed && !obj.Disposing)
+                {
+                    if (obj.InvokeRequired)
+                    {
+                        obj.Invoke(new Action(() =>
+                        {
+                            obj.Location = originalLocation;
+                            if (hasRect) rectProp.SetValue(obj, originalColor);
+                            else obj.BackColor = originalColor;
+                            obj.Refresh();
+                        }));
+                    }
+                    else
+                    {
+                        obj.Location = originalLocation;
+                        if (hasRect) rectProp.SetValue(obj, originalColor);
+                        else obj.BackColor = originalColor;
+                        obj.Refresh();
+                    }
+                }
             }
         }
 
@@ -147,7 +242,7 @@ namespace QLBanHang.Forms
             // Nếu phát hiện có ký tự lạ (do Paste hoặc bộ gõ tiếng Việt)
             if (System.Text.RegularExpressions.Regex.IsMatch(uitxtDangNhap.Text, @"[^a-zA-Z0-9]"))
             {
-                ShakeControl(uitxtDangNhap);
+                _ = ShakeControl(uitxtDangNhap);
                 // Xóa bỏ các ký tự không hợp lệ
                 uitxtDangNhap.Text = System.Text.RegularExpressions.Regex.Replace(uitxtDangNhap.Text, @"[^a-zA-Z0-9]", "");
                 uitxtDangNhap.SelectionStart = uitxtDangNhap.Text.Length;
@@ -159,7 +254,7 @@ namespace QLBanHang.Forms
             if (!char.IsLetterOrDigit(e.KeyChar) && !char.IsControl(e.KeyChar))
             {
                 e.Handled = true; // Ngăn không cho ký tự xuất hiện
-                ShakeControl(uitxtDangNhap); // Truyền chính xác tên control vào đây
+                _ = ShakeControl(uitxtDangNhap); // Truyền chính xác tên control vào đây
                 this.ShowWarningTip("Tên đăng nhập: Chỉ dùng chữ cái và số!");
             }
         }
